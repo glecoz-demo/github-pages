@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synthèse éditoriale — Framework BMAD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0a0a0a',
+            anthracite: '#171717',
+            surface: '#121212',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Styles complémentaires pour la grille subtile et les états actifs */
+    body {
+      background-color: #0a0a0a;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .nav-link.active {
+      background-color: rgba(99, 102, 241, 0.14);
+      color: #e0e7ff;
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+    .phase-step[data-active="true"] {
+      border-color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.08);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="grid-bg antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Barre de progression de lecture -->
+  <div class="fixed top-0 left-0 right-0 h-0.5 bg-white/5 z-50">
+    <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-amber-400 transition-all duration-150"></div>
+  </div>
+
+  <!-- En-tête mobile -->
+  <header class="lg:hidden sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+      <span class="font-display font-bold text-sm tracking-wide text-slate-100">BMAD · Synthèse</span>
+    </div>
+    <button id="mobile-menu-btn" type="button" aria-label="Ouvrir la navigation" class="p-2 rounded-lg bg-[#171717] border border-white/10 text-slate-200 hover:border-cyan-400/50">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- Overlay navigation mobile -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden lg:hidden">
+    <aside class="w-72 max-w-[85vw] h-full bg-[#121212] border-r border-white/10 p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="font-display font-bold text-base text-slate-100">Sommaire BMAD</span>
+          <button id="close-menu-btn" type="button" aria-label="Fermer la navigation" class="p-2 rounded-lg text-slate-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <nav id="mobile-nav" class="space-y-1.5 text-sm"></nav>
+      </div>
+      <p class="text-xs text-slate-500">Fiche éditoriale · FR</p>
+    </aside>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-8">
+    <!-- Navigation latérale fixe (Desktop) -->
+    <aside class="hidden lg:block w-64 shrink-0">
+      <div class="sticky top-8 pt-4 space-y-6">
+        <div class="p-4 rounded-xl bg-[#171717] border border-white/10">
+          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-amber-400 mb-1.5">
+            <i class="fa-solid fa-layer-group"></i> Fiche web
+          </div>
+          <p class="font-display font-bold text-lg text-slate-100 leading-tight">Framework BMAD</p>
+          <p class="text-xs text-slate-400 mt-1">Agile AI-Driven Development</p>
+        </div>
+
+        <nav aria-label="Sommaire" class="space-y-1.5 text-sm">
+          <a href="#hero" class="nav-link active flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-cyan-400">01</span> Résumé exécutif
+          </a>
+          <a href="#agents" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-indigo-400">02</span> Agents &amp; rôles
+          </a>
+          <a href="#workflow" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-amber-400">03</span> Cycle de vie
+          </a>
+          <a href="#artefacts" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-cyan-400">04</span> Artefacts clés
+          </a>
+          <a href="#comparatif" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-indigo-400">05</span> Comparatif
+          </a>
+          <a href="#integration" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-amber-400">06</span> Intégration &amp; pratiques
+          </a>
+          <a href="#limites" class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-white/5 transition">
+            <span class="font-mono text-xs text-rose-400">07</span> Limites &amp; vigilance
+          </a>
+        </nav>
+
+        <div class="p-4 rounded-xl bg-[#121212] border border-white/10 text-xs text-slate-400 space-y-2">
+          <div class="font-semibold text-slate-200">Règle d'or BMAD</div>
+          <p>La mémoire du projet vit dans des artefacts versionnés (Git), jamais dans l'historique d'un seul chat.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="flex-1 min-w-0 py-8 lg:py-12 space-y-20">
+      <!-- 1. Hero / Résumé exécutif -->
+      <section id="hero" class="space-y-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-400/30 text-indigo-300 text-xs font-medium">
+          <i class="fa-solid fa-sparkles text-amber-400"></i>
+          Breakthrough Method for Agile AI-Driven Development
+        </div>
+
+        <div class="space-y-4">
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+            Structurer l'ingénierie logicielle avec des <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-amber-400">agents IA disciplinés</span>.
+          </h1>
+          <p class="text-lg sm:text-xl text-slate-300 max-w-3xl leading-relaxed">
+            BMAD remplace l'improvisation du <em class="text-slate-100 not-italic font-medium">vibe coding</em> par un cycle agile séquencé, des rôles d'agents spécialisés et des documents de référence persistants dans le dépôt.
+          </p>
+        </div>
+
+        <!-- Indicateurs clés -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10">
+            <div class="text-xs font-mono uppercase text-cyan-400">Continuité</div>
+            <div class="font-display text-2xl font-bold text-white mt-1">Zéro perte de contexte</div>
+            <p class="text-sm text-slate-400 mt-1.5">Chaque décision est matérialisée dans un artefact revu et validé.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10">
+            <div class="text-xs font-mono uppercase text-indigo-400">Spécialisation</div>
+            <div class="font-display text-2xl font-bold text-white mt-1">Séparation des rôles</div>
+            <p class="text-sm text-slate-400 mt-1.5">On ne demande pas au même prompt de cadrer, architecturer et coder sans garde-fous.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10">
+            <div class="text-xs font-mono uppercase text-amber-400">Gouvernance</div>
+            <div class="font-display text-2xl font-bold text-white mt-1">Humain dans la boucle</div>
+            <p class="text-sm text-slate-400 mt-1.5">Jalons de validation explicites avant le découpage et l'implémentation.</p>
+          </div>
+        </div>
+
+        <!-- Encadré synthèse Vibe Coding vs BMAD -->
+        <div class="rounded-2xl bg-[#121212] border border-white/10 p-6 grid md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Pourquoi sortir des prompts ad hoc</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Le <strong class="text-white">vibe coding</strong> est excellent pour explorer une idée en 20 minutes, mais il s'essouffle dès que le périmètre grandit : dérive d'architecture, régressions silencieuses, instructions contradictoires et revues de code coûteuses.
+            </p>
+          </div>
+          <div class="space-y-2 md:border-l md:border-white/10 md:pl-6">
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-400">Apport concret de BMAD</div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              BMAD impose une <strong class="text-white">traçabilité de bout en bout</strong> : de l'analyse métier jusqu'aux critères d'acceptation testables, chaque story d'implémentation embarque uniquement le contexte utile.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Architecture & Rôles d'agents -->
+      <section id="agents" class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-indigo-400">02 · Architecture multi-rôles</div>
+            <h2 class="font-display text-3xl font-bold text-white mt-1">Rôles d'agents &amp; responsabilités</h2>
+            <p class="text-slate-400 mt-1.5 text-sm sm:text-base">Filtrez par phase du cycle ou recherchez un livrable/rôle.</p>
+          </div>
+          <div class="relative w-full md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="agent-search" type="text" placeholder="Rechercher un rôle, PRD, QA..." class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#171717] border border-white/10 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400/60" />
+          </div>
+        </div>
+
+        <!-- Filtres par phase -->
+        <div id="agent-filters" class="flex flex-wrap gap-2">
+          <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 transition">Tous (6)</button>
+          <button type="button" data-filter="plan" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#171717] text-slate-300 border border-white/10 hover:border-cyan-400/40 transition">Planification &amp; Specs</button>
+          <button type="button" data-filter="shard" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#171717] text-slate-300 border border-white/10 hover:border-indigo-400/40 transition">Sharding &amp; Stories</button>
+          <button type="button" data-filter="build" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#171717] text-slate-300 border border-white/10 hover:border-amber-400/40 transition">Implémentation</button>
+          <button type="button" data-filter="qa" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#171717] text-slate-300 border border-white/10 hover:border-emerald-400/40 transition">Validation &amp; QA</button>
+        </div>
+
+        <!-- Grille d'agents -->
+        <div id="agents-grid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="plan" data-keywords="analyst analyste brief recherche cadrage">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-chart"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Specs</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Analyst</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Explore le besoin métier, les hypothèses, le périmètre et les risques initiaux avant d'écrire des spécifications détaillées.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : Project Brief, notes de cadrage</div>
+          </article>
+
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="plan shard" data-keywords="pm product manager prd epics priorisation">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-compass-drafting"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">Produit</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Product Manager (PM)</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Formalise le PRD, les personas, les critères de succès et la découpe en epics cohérents avec la valeur métier.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : PRD, backlog d'epics</div>
+          </article>
+
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="plan shard" data-keywords="architect architecture adr stack securite">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-sitemap"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Architecture</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Architect</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Définit la topologie, les frontières de modules, les contrats API, la donnée et les conventions techniques.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : Architecture Doc, ADR</div>
+          </article>
+
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="shard" data-keywords="sm scrum master po product owner stories sharding">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">Sharding</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Scrum Master / PO</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Transforme les epics et l'architecture en stories autonomes, contextualisées et prêtes à être exécutées.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : Stories sharded, contexte ciblé</div>
+          </article>
+
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="build" data-keywords="dev developer code implementation tests">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-code"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">Build</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">Developer</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Implémente une story à la fois en respectant les décisions d'architecture, écrit les tests unitaires et met à jour le statut.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : Code, tests, journal de story</div>
+          </article>
+
+          <article class="agent-card p-5 rounded-xl bg-[#171717] border border-white/10 flex flex-col justify-between gap-4" data-phases="qa" data-keywords="qa quality assurance revue tests regression">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-shield-check"></i></span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">QA</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-white">QA / Reviewer</h3>
+              <p class="text-sm text-slate-300 mt-1.5">Vérifie l'adéquation aux critères d'acceptation, la couverture de tests, les régressions et la qualité globale.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400 border-t border-white/5 pt-3">Sortie : Rapport QA, checklists, gate</div>
+          </article>
+        </div>
+        <p id="agents-empty" class="hidden text-sm text-slate-400 italic">Aucun rôle ne correspond à votre filtre.</p>
+      </section>
+
+      <!-- 3. Cycle de vie / Workflow en phases -->
+      <section id="workflow" class="space-y-6">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-amber-400">03 · Workflow interactif</div>
+          <h2 class="font-display text-3xl font-bold text-white mt-1">Cycle de vie en 4 phases</h2>
+          <p class="text-slate-400 mt-1.5 text-sm sm:text-base">Cliquez sur une phase pour inspecter l'objectif, l'entrée, la sortie et le point de contrôle humain.</p>
+        </div>
+
+        <!-- Schéma visuel interactif -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <button type="button" data-phase="0" class="phase-step text-left p-4 rounded-xl bg-[#171717] border border-white/10 transition" data-active="true">
+            <div class="flex items-center justify-between text-xs font-mono text-cyan-400 mb-1.5">
+              <span>PHASE 01</span>
+              <i class="fa-solid fa-arrow-right hidden xl:inline text-slate-600"></i>
+            </div>
+            <div class="font-display font-bold text-white">Planification &amp; Specs</div>
+            <div class="text-xs text-slate-400 mt-1">Brief, PRD &amp; Architecture</div>
+          </button>
+
+          <button type="button" data-phase="1" class="phase-step text-left p-4 rounded-xl bg-[#171717] border border-white/10 transition" data-active="false">
+            <div class="flex items-center justify-between text-xs font-mono text-indigo-400 mb-1.5">
+              <span>PHASE 02</span>
+              <i class="fa-solid fa-arrow-right hidden xl:inline text-slate-600"></i>
+            </div>
+            <div class="font-display font-bold text-white">Sharding &amp; Stories</div>
+            <div class="text-xs text-slate-400 mt-1">Découpage &amp; contexte ciblé</div>
+          </button>
+
+          <button type="button" data-phase="2" class="phase-step text-left p-4 rounded-xl bg-[#171717] border border-white/10 transition" data-active="false">
+            <div class="flex items-center justify-between text-xs font-mono text-amber-400 mb-1.5">
+              <span>PHASE 03</span>
+              <i class="fa-solid fa-arrow-right hidden xl:inline text-slate-600"></i>
+            </div>
+            <div class="font-display font-bold text-white">Implémentation</div>
+            <div class="text-xs text-slate-400 mt-1">Exécution story par story</div>
+          </button>
+
+          <button type="button" data-phase="3" class="phase-step text-left p-4 rounded-xl bg-[#171717] border border-white/10 transition" data-active="false">
+            <div class="flex items-center justify-between text-xs font-mono text-emerald-400 mb-1.5">
+              <span>PHASE 04</span>
+              <i class="fa-solid fa-check text-emerald-400/70"></i>
+            </div>
+            <div class="font-display font-bold text-white">Validation &amp; QA</div>
+            <div class="text-xs text-slate-400 mt-1">Checklists, tests &amp; gate</div>
+          </button>
+        </div>
+
+        <!-- Panneau de détail de la phase sélectionnée -->
+        <div id="phase-detail" class="rounded-2xl bg-[#121212] border border-amber-400/30 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="phase-title" class="font-display text-xl font-bold text-white">Phase 01 · Planification &amp; Specs</h3>
+            <span id="phase-agents" class="text-xs font-mono px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Analyst · PM · Architect</span>
+          </div>
+          <p id="phase-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            On transforme l'intention initiale en documents de cadrage stables : périmètre, exigences fonctionnelles, contraintes non fonctionnelles et choix d'architecture.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 pt-2 text-sm">
+            <div class="p-3.5 rounded-xl bg-[#171717] border border-white/5">
+              <div class="text-xs font-mono text-slate-400">Entrée</div>
+              <div id="phase-in" class="text-slate-100 mt-1 font-medium">Problème métier, contraintes</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#171717] border border-white/5">
+              <div class="text-xs font-mono text-slate-400">Livrable</div>
+              <div id="phase-out" class="text-slate-100 mt-1 font-medium">PRD &amp; Architecture validés</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#171717] border border-white/5">
+              <div class="text-xs font-mono text-amber-400">Gate humain</div>
+              <div id="phase-gate" class="text-slate-100 mt-1 font-medium">Arbitrage scope &amp; stack</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Artefacts clés -->
+      <section id="artefacts" class="space-y-6">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-cyan-400">04 · Mémoire persistante</div>
+          <h2 class="font-display text-3xl font-bold text-white mt-1">Artefacts clés du dépôt</h2>
+          <p class="text-slate-400 mt-1.5 text-sm sm:text-base">Sélectionnez un artefact pour voir son rôle et sa structure type.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#171717] border border-white/10 overflow-hidden">
+          <div id="artifact-tabs" class="flex overflow-x-auto border-b border-white/10 bg-[#121212] px-2 pt-2 gap-1">
+            <button type="button" data-artifact="prd" class="artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg bg-[#171717] text-cyan-300 border-t border-x border-white/10 whitespace-nowrap">PRD</button>
+            <button type="button" data-artifact="arch" class="artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-white whitespace-nowrap">Architecture</button>
+            <button type="button" data-artifact="stories" class="artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-white whitespace-nowrap">Stories</button>
+            <button type="button" data-artifact="checklists" class="artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-white whitespace-nowrap">Checklists</button>
+            <button type="button" data-artifact="context" class="artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-white whitespace-nowrap">Context</button>
+          </div>
+          <div id="artifact-panel" class="p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-bold text-white">Product Requirements Document (PRD)</h3>
+              <span class="font-mono text-xs text-slate-400">docs/prd.md</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">Définit le « quoi » et le « pourquoi » : objectifs mesurables, parcours critiques, exigences fonctionnelles, hors-périmètre et découpage en epics.</p>
+            <pre class="p-4 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs font-mono text-cyan-300 overflow-x-auto">## Epic 1 — Authentification
+- FR-01 : Connexion SSO / MFA
+- Critères d'acceptation : latence &lt; 300ms, journal d'audit</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Comparatif rapide -->
+      <section id="comparatif" class="space-y-6">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-indigo-400">05 · Positionnement</div>
+          <h2 class="font-display text-3xl font-bold text-white mt-1">Comparatif rapide</h2>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-white/10 bg-[#171717]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/10 bg-[#121212] text-slate-300 font-display">
+                <th class="py-3.5 px-4">Critère</th>
+                <th class="py-3.5 px-4 text-cyan-300">BMAD</th>
+                <th class="py-3.5 px-4">Prompting libre</th>
+                <th class="py-3.5 px-4">Agents autonomes sans garde-fous</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5 text-slate-300">
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-white">Gestion du contexte</td>
+                <td class="py-3.5 px-4 text-cyan-200">Artefacts sharded &amp; persistants</td>
+                <td class="py-3.5 px-4">Volatile, dépendant de la fenêtre</td>
+                <td class="py-3.5 px-4">Compaction risquée, dérive possible</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-white">Contrôle humain</td>
+                <td class="py-3.5 px-4 text-cyan-200">Jalons explicites (Specs, Stories, QA)</td>
+                <td class="py-3.5 px-4">Ponctuel, souvent tardif</td>
+                <td class="py-3.5 px-4">Faible ou différé en fin de boucle</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-white">Reproductibilité</td>
+                <td class="py-3.5 px-4 text-cyan-200">Élevée (versionné dans Git)</td>
+                <td class="py-3.5 px-4">Faible</td>
+                <td class="py-3.5 px-4">Moyenne à faible</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 px-4 font-medium text-white">Vitesse sur micro-tâche</td>
+                <td class="py-3.5 px-4">Modérée (cadrage requis)</td>
+                <td class="py-3.5 px-4 text-amber-300">Très rapide</td>
+                <td class="py-3.5 px-4">Rapide mais coûteux en revue</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Bonnes pratiques & intégration -->
+      <section id="integration" class="space-y-6">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-amber-400">06 · Mise en œuvre</div>
+          <h2 class="font-display text-3xl font-bold text-white mt-1">Bonnes pratiques &amp; intégration</h2>
+          <p class="text-slate-400 mt-1.5 text-sm sm:text-base">Compatible avec les environnements agentiques courants : <strong class="text-slate-200">Claude Code</strong>, <strong class="text-slate-200">Cursor</strong> et <strong class="text-slate-200">Gemini CLI</strong>.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10 space-y-2">
+            <div class="text-xs font-mono text-cyan-400">OUTILS &amp; IDE</div>
+            <h3 class="font-display font-bold text-white">Aligner règles &amp; skills</h3>
+            <p class="text-sm text-slate-300">Exposez les rôles BMAD via les fichiers de règles/commandes de votre IDE (Claude Code, Cursor, Gemini CLI) sans dupliquer la logique métier.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10 space-y-2">
+            <div class="text-xs font-mono text-indigo-400">CONTEXTE</div>
+            <h3 class="font-display font-bold text-white">Charger le strict nécessaire</h3>
+            <p class="text-sm text-slate-300">Évitez d'injecter tout le PRD dans chaque session de code : préférez la story active, les extraits d'architecture pertinents et les tests associés.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-white/10 space-y-2">
+            <div class="text-xs font-mono text-amber-400">HYGIÈNE GIT</div>
+            <h3 class="font-display font-bold text-white">Commits atomiques &amp; revues</h3>
+            <p class="text-sm text-slate-300">Liez chaque pull request à une story, conservez les décisions d'architecture et exécutez la checklist QA avant fusion.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Limites & points de vigilance -->
+      <section id="limites" class="space-y-6 pb-8">
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-rose-400">07 · Lucidity check</div>
+          <h2 class="font-display text-3xl font-bold text-white mt-1">Limites &amp; points de vigilance</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-xl bg-[#171717] border border-rose-500/20 space-y-1.5">
+            <h3 class="font-display font-semibold text-white">Surcharge sur petits projets</h3>
+            <p class="text-sm text-slate-300">Pour un script, un PoC jetable ou un correctif mineur, le cérémonial complet PRD/Architecture/Stories ralentit plus qu'il n'aide.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-rose-500/20 space-y-1.5">
+            <h3 class="font-display font-semibold text-white">Consommation de tokens &amp; latence</h3>
+            <p class="text-sm text-slate-300">Multiplier les passes d'agents et les relectures documentaires augmente le coût LLM si le sharding n'est pas maîtrisé.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-rose-500/20 space-y-1.5">
+            <h3 class="font-display font-semibold text-white">Théâtre documentaire</h3>
+            <p class="text-sm text-slate-300">Des specs longues mais jamais mises à jour créent une fausse sécurité ; la source de vérité reste le code testé.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-[#171717] border border-rose-500/20 space-y-1.5">
+            <h3 class="font-display font-semibold text-white">Dépendance à la discipline d'équipe</h3>
+            <p class="text-sm text-slate-300">Sans revue humaine réelle aux gates, l'IA peut valider ses propres angles morts.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Barre de progression de lecture et navigation active au scroll
+      const progressEl = document.getElementById('reading-progress');
+      const sections = Array.from(document.querySelectorAll('main section[id]'));
+      const navLinks = Array.from(document.querySelectorAll('aside nav .nav-link'));
+
+      // Duplication du sommaire pour le tiroir mobile
+      const desktopNav = document.querySelector('aside nav');
+      const mobileNav = document.getElementById('mobile-nav');
+      if (desktopNav && mobileNav) {
+        mobileNav.innerHTML = desktopNav.innerHTML;
+      }
+
+      function onScroll() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        if (progressEl) progressEl.style.width = pct + '%';
+
+        let currentId = sections[0]?.id || '';
+        for (const sec of sections) {
+          const top = sec.getBoundingClientRect().top;
+          if (top <= 160) currentId = sec.id;
+        }
+        navLinks.forEach((link) => {
+          const active = link.getAttribute('href') === '#' + currentId;
+          link.classList.toggle('active', active);
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // 2. Menu mobile
+      const drawer = document.getElementById('mobile-drawer');
+      const openBtn = document.getElementById('mobile-menu-btn');
+      const closeBtn = document.getElementById('close-menu-btn');
+      openBtn?.addEventListener('click', () => drawer?.classList.remove('hidden'));
+      closeBtn?.addEventListener('click', () => drawer?.classList.add('hidden'));
+      drawer?.addEventListener('click', (e) => {
+        if (e.target === drawer) drawer.classList.add('hidden');
+      });
+      mobileNav?.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => drawer?.classList.add('hidden'));
+      });
+
+      // 3. Filtrage et recherche des agents
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const agentCards = Array.from(document.querySelectorAll('.agent-card'));
+      const searchInput = document.getElementById('agent-search');
+      const emptyMsg = document.getElementById('agents-empty');
+      let activeFilter = 'all';
+
+      function applyAgentFilters() {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        agentCards.forEach((card) => {
+          const phases = (card.dataset.phases || '').split(' ');
+          const text = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+          const matchPhase = activeFilter === 'all' || phases.includes(activeFilter);
+          const matchQuery = !query || text.includes(query);
+          const show = matchPhase && matchQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+
+        emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter || 'all';
+          filterBtns.forEach((b) => {
+            const isSel = b === btn;
+            b.className = isSel
+              ? 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 transition'
+              : 'filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#171717] text-slate-300 border border-white/10 hover:border-cyan-400/40 transition';
+          });
+          applyAgentFilters();
+        });
+      });
+      searchInput?.addEventListener('input', applyAgentFilters);
+
+      // 4. Workflow interactif en 4 phases
+      const phases = [
+        {
+          title: 'Phase 01 · Planification & Specs',
+          agents: 'Analyst · PM · Architect',
+          desc: 'On transforme l’intention initiale en documents de cadrage stables : périmètre, exigences fonctionnelles, contraintes non fonctionnelles et choix d’architecture.',
+          inText: 'Problème métier, contraintes',
+          outText: 'PRD & Architecture validés',
+          gate: 'Arbitrage scope & stack'
+        },
+        {
+          title: 'Phase 02 · Sharding & Stories',
+          agents: 'PM · Architect · Scrum Master / PO',
+          desc: 'Les gros documents sont découpés (« sharded ») en stories autonomes contenant uniquement les règles métier, les interfaces et les décisions techniques nécessaires.',
+          inText: 'PRD & Architecture',
+          outText: 'Stories sharded & contexte',
+          gate: 'Validation du découpage'
+        },
+        {
+          title: 'Phase 03 · Implémentation',
+          agents: 'Developer',
+          desc: 'L’agent développeur traite une story à la fois, implémente le code et les tests associés, puis consigne l’avancement et les écarts éventuels.',
+          inText: 'Story active + contexte',
+          outText: 'Code, tests, PR / patch',
+          gate: 'Revue de diff & CI'
+        },
+        {
+          title: 'Phase 04 · Validation & QA',
+          agents: 'QA / Reviewer · PO',
+          desc: 'Vérification systématique face aux critères d’acceptation, checklists de sécurité/qualité et rétrospective avant de clôturer l’epic.',
+          inText: 'Implémentation & critères',
+          outText: 'Rapport QA & décision',
+          gate: 'Go / No-Go production'
+        }
+      ];
+
+      const phaseSteps = Array.from(document.querySelectorAll('.phase-step'));
+      const phaseTitle = document.getElementById('phase-title');
+      const phaseAgents = document.getElementById('phase-agents');
+      const phaseDesc = document.getElementById('phase-desc');
+      const phaseIn = document.getElementById('phase-in');
+      const phaseOut = document.getElementById('phase-out');
+      const phaseGate = document.getElementById('phase-gate');
+
+      phaseSteps.forEach((step) => {
+        step.addEventListener('click', () => {
+          const idx = Number(step.dataset.phase || 0);
+          const data = phases[idx];
+          if (!data) return;
+
+          phaseSteps.forEach((s, i) => s.setAttribute('data-active', String(i === idx)));
+          if (phaseTitle) phaseTitle.textContent = data.title;
+          if (phaseAgents) phaseAgents.textContent = data.agents;
+          if (phaseDesc) phaseDesc.textContent = data.desc;
+          if (phaseIn) phaseIn.textContent = data.inText;
+          if (phaseOut) phaseOut.textContent = data.outText;
+          if (phaseGate) phaseGate.textContent = data.gate;
+        });
+      });
+
+      // 5. Onglets des artefacts clés
+      const artifacts = {
+        prd: {
+          title: 'Product Requirements Document (PRD)',
+          path: 'docs/prd.md',
+          desc: 'Définit le « quoi » et le « pourquoi » : objectifs mesurables, parcours critiques, exigences fonctionnelles, hors-périmètre et découpage en epics.',
+          sample: `## Epic 1 — Authentification\n- FR-01 : Connexion SSO / MFA\n- Critères d'acceptation : latence < 300ms, journal d'audit`
+        },
+        arch: {
+          title: 'Document d’Architecture & ADR',
+          path: 'docs/architecture.md',
+          desc: 'Fixe le « comment » structurel : stack, découpage modulaire, contrats d’API, schémas de données, sécurité et décisions irréversibles.',
+          sample: `## ADR-012 — Stockage des sessions\n- Décision : Redis cluster + rotation JWT\n- Impact : invalidation immédiate possible`
+        },
+        stories: {
+          title: 'Stories sharded',
+          path: 'docs/stories/story-1.2.md',
+          desc: 'Unités de travail isolées et prêtes pour l’agent développeur, incluant les extraits de specs utiles sans noyer la fenêtre de contexte.',
+          sample: `## Story 1.2 — Refresh token\n- Tasks : [x] Endpoint /refresh [ ] Tests expiration\n- Réf. architecture : section 4.2`
+        },
+        checklists: {
+          title: 'Checklists de contrôle',
+          path: 'docs/checklists/qa-gate.md',
+          desc: 'Grilles objectives utilisées avant de passer une phase ou de fusionner : tests, accessibilité, gestion d’erreurs, sécurité et documentation.',
+          sample: `- [ ] Couverture sur chemins critiques\n- [ ] Aucun secret en clair\n- [ ] Migration réversible`
+        },
+        context: {
+          title: 'Contexte opérationnel ciblé',
+          path: '.bmad/context/active-epic.md',
+          desc: 'Synthèse courte de l’état courant (conventions, fichiers touchés, décisions récentes) pour garder une exécution cohérente entre sessions.',
+          sample: `Epic actif : Paiement v2\nContrainte : Idempotency-Key obligatoire sur POST /charges`
+        }
+      };
+
+      const artifactTabs = Array.from(document.querySelectorAll('.artifact-tab'));
+      const artifactPanel = document.getElementById('artifact-panel');
+
+      artifactTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const key = tab.dataset.artifact || 'prd';
+          const item = artifacts[key];
+          if (!item || !artifactPanel) return;
+
+          artifactTabs.forEach((t) => {
+            const active = t === tab;
+            t.className = active
+              ? 'artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg bg-[#171717] text-cyan-300 border-t border-x border-white/10 whitespace-nowrap'
+              : 'artifact-tab px-4 py-2.5 text-sm font-medium rounded-t-lg text-slate-400 hover:text-white whitespace-nowrap';
+          });
+
+          artifactPanel.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-bold text-white">${item.title}</h3>
+              <span class="font-mono text-xs text-slate-400">${item.path}</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">${item.desc}</p>
+            <pre class="p-4 rounded-xl bg-[#0a0a0a] border border-white/10 text-xs font-mono text-cyan-300 overflow-x-auto">${item.sample}</pre>
+          `;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
